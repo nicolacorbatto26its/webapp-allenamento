@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "torso-limbs-pwa-v2";
+var CACHE_NAME = "torso-limbs-pwa-v3";
 var APP_FILES = [
   "./",
   "./index.html",

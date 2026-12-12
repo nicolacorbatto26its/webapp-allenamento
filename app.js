@@ -2,6 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "lw_fb11_v1";
+  var ACTIVE_TIMER_KEY = "activeTimer";
   var BACKUP_FORMAT = "torso-limbs-backup";
   var WEEKS = 12;
   var DEFAULT_FREQUENCY = 2;
@@ -111,6 +112,41 @@
       if (!completed[day]) return day;
     }
     return 0;
+  }
+
+  function isWeekComplete(week) {
+    if (week < 1 || week > WEEKS) return false;
+    var completed = getCompleted(week);
+    for (var day = 1; day <= getFrequency(week); day += 1) {
+      if (!completed[day]) return false;
+    }
+    return true;
+  }
+
+  function selectFirstIncompleteSession() {
+    for (var week = 1; week <= WEEKS; week += 1) {
+      var nextDay = firstIncompleteDay(week);
+      if (nextDay) {
+        state.selectedWeek = week;
+        state.selectedDays[week] = nextDay;
+        state.currentFrequency = getFrequency(week);
+        return;
+      }
+    }
+    state.selectedWeek = WEEKS;
+    state.selectedDays[WEEKS] = 1;
+    state.currentFrequency = getFrequency(WEEKS);
+  }
+
+  function advanceAfterCompletion(week) {
+    if (week < WEEKS && isWeekComplete(week)) {
+      var nextWeek = week + 1;
+      state.selectedWeek = nextWeek;
+      state.selectedDays[nextWeek] = 1;
+      state.currentFrequency = getFrequency(nextWeek);
+      return true;
+    }
+    return false;
   }
 
   function getSelectedDay(week) {
@@ -438,6 +474,23 @@
     timer.endsAt = 0;
     timerBar.hidden = true;
     shell.classList.remove("timer-open");
+    try {
+      localStorage.removeItem(ACTIVE_TIMER_KEY);
+    } catch (error) {
+      showStatus("Impossibile aggiornare il timer salvato.", "error");
+    }
+  }
+
+  function saveActiveTimer() {
+    if (!timer.endsAt) return;
+    try {
+      localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
+        exerciseName: timerExercise.textContent,
+        endTime: timer.endsAt
+      }));
+    } catch (error) {
+      showStatus("Il timer non può essere salvato in modo persistente.", "error");
+    }
   }
 
   function updateTimer() {
@@ -459,6 +512,46 @@
     timerCountdown.textContent = "3:00";
     timerBar.hidden = false;
     shell.classList.add("timer-open");
+    saveActiveTimer();
+    timer.interval = window.setInterval(updateTimer, 250);
+  }
+
+  function restoreActiveTimer() {
+    var stored;
+    try {
+      stored = localStorage.getItem(ACTIVE_TIMER_KEY);
+    } catch (error) {
+      return;
+    }
+    if (!stored) return;
+
+    var active;
+    try {
+      active = JSON.parse(stored);
+    } catch (error) {
+      localStorage.removeItem(ACTIVE_TIMER_KEY);
+      return;
+    }
+    if (!isObject(active) || !Number.isFinite(Number(active.endTime))) {
+      localStorage.removeItem(ACTIVE_TIMER_KEY);
+      return;
+    }
+
+    var endTime = Number(active.endTime);
+    if (endTime <= Date.now()) {
+      localStorage.removeItem(ACTIVE_TIMER_KEY);
+      showStatus("Recupero terminato: puoi ripartire.", "saved");
+      return;
+    }
+
+    timer.exerciseId = "";
+    timer.endsAt = endTime;
+    timerExercise.textContent = typeof active.exerciseName === "string" && active.exerciseName ?
+      active.exerciseName : "Recupero";
+    timerBar.hidden = false;
+    shell.classList.add("timer-open");
+    if (timer.interval) window.clearInterval(timer.interval);
+    updateTimer();
     timer.interval = window.setInterval(updateTimer, 250);
   }
 
@@ -736,8 +829,10 @@
     var week = state.selectedWeek;
     var day = getSelectedDay(week);
     getCompleted(week)[day] = true;
-    var nextDay = firstIncompleteDay(week);
-    if (nextDay) state.selectedDays[week] = nextDay;
+    if (!advanceAfterCompletion(week)) {
+      var nextDay = firstIncompleteDay(week);
+      if (nextDay) state.selectedDays[week] = nextDay;
+    }
     persist();
     render();
   });
@@ -767,10 +862,11 @@
   });
 
   document.getElementById("timer-add").addEventListener("click", function () {
-    if (!timer.exerciseId) return;
+    if (!timer.endsAt) return;
     timer.endsAt += 30000;
-    timer.remaining += 30;
+    timer.remaining = Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000));
     timerCountdown.textContent = formatTime(timer.remaining);
+    saveActiveTimer();
   });
 
   document.getElementById("timer-close").addEventListener("click", closeTimer);
@@ -801,9 +897,19 @@
     showStatus("App installata sul dispositivo.", "saved");
   });
 
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && timer.endsAt) updateTimer();
+  });
+  window.addEventListener("focus", function () {
+    if (timer.endsAt) updateTimer();
+  });
+
   state = createInitialState();
   loadState();
+  selectFirstIncompleteSession();
+  persist();
   render();
+  restoreActiveTimer();
   if (!statusElement.classList.contains("error")) showStatus("Pronto: carichi e note si salvano automaticamente.", "");
   registerServiceWorker();
 }());

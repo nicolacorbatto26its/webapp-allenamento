@@ -17,11 +17,12 @@
     limbs: {
       shortName: "Limbs",
       exercises: [
-        { id: "vulken-pushdown", name: "Pushdown con vulken", sets: 2 },
-        { id: "cable-curl", name: "Curl ai cavi", sets: 2 },
-        { id: "squat", name: "Squat", sets: 1 },
-        { id: "leg-extension", name: "Leg extension", sets: 2 },
-        { id: "romanian-deadlift", name: "Stacchi rumeni", sets: 2 }
+        { id: "lateral-raises-dumbbell", name: "Alzate laterali manubri", sets: 2, restSeconds: 180 },
+        { id: "vulken-pushdown", name: "Pushdown con vulken", sets: 2, restSeconds: 180 },
+        { id: "cable-curl", name: "Curl ai cavi", sets: 2, restSeconds: 180 },
+        { id: "squat", name: "Squat", sets: 1, restSeconds: 180 },
+        { id: "romanian-deadlift", name: "Stacchi rumeni", sets: 2, restSeconds: 180 },
+        { id: "leg-extension", name: "Leg extension", sets: 2, restSeconds: 180 }
       ]
     }
   };
