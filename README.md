@@ -25,10 +25,11 @@ Web app mobile-first per il tracciamento dei carichi, delle ripetizioni e dei te
 4. **Lat pulldown** — 2 serie · rec. 3 min
 5. **Spinte su panca inclinata alla Smith** — 1 serie · rec. 3 min
 6. **Row al cavo presa stretta con presa supina** — 2 serie · rec. 3 min
-7. **Row schiena alta al macchinario** — 2 serie · rec. 3 min
+7. **Kelso shrug con manubri** — 1 serie · rec. 3 min
+8. **Reverse flies** — 1 serie · rec. 3 min
 
 ### Seduta 2 — Limbs
-1. **Alzate laterali manubri** — 2 serie · rec. 3 min
+1. **Alzate Y ai cavi** — 1 serie · rec. 3 min
 2. **Pushdown con vulken** — 2 serie · rec. 3 min
 3. **Curl ai cavi** — 2 serie · rec. 3 min
 4. **Squat** — 1 serie · rec. 3 min
