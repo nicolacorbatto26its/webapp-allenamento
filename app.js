@@ -384,40 +384,58 @@
     }
   }
 
-  function getPreviousDay(week, day, sessionId) {
-    var previousWeek = week - 1;
-    var previousFrequency = getFrequency(previousWeek);
-    var nearestDay = 0;
-    var nearestDistance = Infinity;
-    for (var candidate = 1; candidate <= previousFrequency; candidate += 1) {
-      if (sessionForDay(previousWeek, candidate) !== sessionId) continue;
-      var distance = Math.abs(candidate - day);
-      if (distance < nearestDistance) {
-        nearestDay = candidate;
-        nearestDistance = distance;
+  function isExerciseDataRecorded(exercise) {
+    if (!isObject(exercise)) return false;
+    if (!isObject(exercise.sets)) return false;
+    var setIndexes = Object.keys(exercise.sets);
+    for (var index = 0; index < setIndexes.length; index += 1) {
+      var set = exercise.sets[setIndexes[index]];
+      if (!isObject(set)) continue;
+      if ((set.kg != null && set.kg !== "") || (set.reps != null && set.reps !== "")) return true;
+    }
+    return false;
+  }
+
+  function getLastExerciseSession(week, day, sessionId, exerciseId) {
+    if (week < 1 || day < 1) return null;
+
+    for (var candidateWeek = week; candidateWeek >= 1; candidateWeek -= 1) {
+      var startDay = candidateWeek === week ? day - 1 : getFrequency(candidateWeek);
+      for (var candidateDay = startDay; candidateDay >= 1; candidateDay -= 1) {
+        if (sessionForDay(candidateWeek, candidateDay) !== sessionId) continue;
+        var exercise = state.workouts[candidateWeek] &&
+          state.workouts[candidateWeek][candidateDay] &&
+          state.workouts[candidateWeek][candidateDay][sessionId] &&
+          state.workouts[candidateWeek][candidateDay][sessionId][exerciseId];
+        if (isExerciseDataRecorded(exercise)) {
+          return {
+            week: candidateWeek,
+            day: candidateDay,
+            exercise: exercise
+          };
+        }
       }
     }
-    return nearestDay;
+    return null;
   }
 
   function renderPreviousLoad(card, exercise, sessionId, day) {
     var week = state.selectedWeek;
     var box = document.createElement("div");
     box.className = "previous-load";
-    if (week === 1) {
-      box.textContent = "Prima settimana — fissa i carichi di partenza.";
+    var previous = getLastExerciseSession(week, day, sessionId, exercise.id);
+    if (!previous) {
+      box.textContent = week === 1 && day === 1 ?
+        "Prima sessione — fissa i carichi di partenza." :
+        "Nessuna sessione precedente registrata per questo esercizio.";
       card.appendChild(box);
       return;
     }
 
-    var previousWeek = week - 1;
-    var previousDay = getPreviousDay(week, day, sessionId);
-    var previous = previousDay && state.workouts[previousWeek] && state.workouts[previousWeek][previousDay] &&
-      state.workouts[previousWeek][previousDay][sessionId] && state.workouts[previousWeek][previousDay][sessionId][exercise.id];
     var lines = [];
-    if (previous && isObject(previous.sets)) {
+    if (isObject(previous.exercise.sets)) {
       for (var setIndex = 0; setIndex < exercise.sets; setIndex += 1) {
-        var set = previous.sets[setIndex];
+        var set = previous.exercise.sets[setIndex];
         if (!set || (set.kg === "" && set.reps === "") || (set.kg == null && set.reps == null)) continue;
         var kg = set.kg == null || set.kg === "" ? "—" : set.kg + " kg";
         var reps = set.reps == null || set.reps === "" ? "—" : set.reps + " rip";
@@ -425,13 +443,13 @@
       }
     }
     var label = document.createElement("strong");
-    label.textContent = "Settimana S" + previousWeek + ": ";
+    label.textContent = "S" + previous.week + " · Giorno " + previous.day + ": ";
     box.appendChild(label);
-    box.appendChild(document.createTextNode(lines.length ? lines.join(" | ") : "Nessun carico registrato in S" + previousWeek + "."));
-    if (previous && previous.notes) {
+    box.appendChild(document.createTextNode(lines.length ? lines.join(" | ") : "Nessun carico registrato."));
+    if (previous.exercise.notes) {
       var note = document.createElement("span");
       note.className = "previous-note";
-      note.textContent = "Nota precedente: " + previous.notes;
+      note.textContent = "Nota precedente: " + previous.exercise.notes;
       box.appendChild(note);
     }
     card.appendChild(box);

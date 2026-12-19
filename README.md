@@ -9,7 +9,7 @@ Web app mobile-first per il tracciamento dei carichi, delle ripetizioni e dei te
 ## ✨ Funzionalità principali
 
 * **Rotazione intelligente Torso / Limbs:** possibilità di impostare **2, 3 o 4 allenamenti a settimana** con ereditarietà automatica sulle settimane successive e alternanza continua tra le sedute (es. `1-2-1` → `2-1-2`).
-* **Progressione su 12 settimane (S1–S12):** visualizzazione automatica dei carichi e delle ripetizioni della settimana precedente all'interno di ogni esercizio e avanzamento automatico alla settimana successiva al completamento di tutte le sedute.
+* **Progressione su 12 settimane (S1–S12):** ogni esercizio mostra il riferimento alla sessione effettivamente precedente in cui erano stati registrati carichi o ripetizioni, includendo una seduta precedente nella stessa settimana e la sessione più recente tra settimane con frequenza diversa (2, 3 o 4 allenamenti).
 * **Timer di recupero persistente (3 min):** barra fissa in basso con aggiunta rapida `+30s`, chiusura manuale e conteggio basato su timestamp reale (continua a funzionare correttamente anche uscendo dall'app o bloccando lo schermo).
 * **Salvataggio locale e Backup:** tutti i dati (`kg`, `reps`, note esercizio, note seduta, spunte) restano salvati nel `localStorage` del dispositivo, con funzioni integrate di **Esporta backup**, **Importa backup** e **Azzera tutto**.
 * **Installabile come App (PWA):** ottimizzata per smartphone e installabile direttamente sulla schermata Home.
@@ -24,8 +24,8 @@ Web app mobile-first per il tracciamento dei carichi, delle ripetizioni e dei te
 3. **Croci petto al macchinario** — 2 serie · rec. 3 min
 4. **Lat pulldown** — 2 serie · rec. 3 min
 5. **Spinte su panca inclinata alla Smith** — 1 serie · rec. 3 min
-6. **Row al cavo presa stretta con presa supina** — 2 serie · rec. 3 min
-7. **Kelso shrug con manubri** — 1 serie · rec. 3 min
+6. **Row al cavo presa stretta con presa supina** — 1 serie · rec. 3 min
+7. **Kelso shrug con manubri** — 2 serie · rec. 3 min
 8. **Reverse flies** — 1 serie · rec. 3 min
 
 ### Seduta 2 — Limbs

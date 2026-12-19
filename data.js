@@ -10,8 +10,8 @@
         { id: "chest-fly-machine", name: "Croci petto al macchinario", sets: 2 },
         { id: "lat-pulldown", name: "Lat pulldown", sets: 2 },
         { id: "smith-incline-press", name: "Spinte su panca inclinata alla Smith", sets: 1 },
-        { id: "close-grip-supinated-row", name: "Row al cavo presa stretta", sets: 2 },
-        { id: "high-row-machine", name: "Kelso shrug con manubri", sets: 1, restSeconds: 180 },
+        { id: "close-grip-supinated-row", name: "Row al cavo presa stretta con presa supina", sets: 1 },
+        { id: "high-row-machine", name: "Kelso shrug con manubri", sets: 2, restSeconds: 180 },
         { id: "reverse-flies", name: "Reverse flies", sets: 1, restSeconds: 180 }
       ]
     },
